@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ очереди</title>
+<link rel="stylesheet" href="{{ static_url('style.css') }}">
+</head>
+<body>
+<header><div class="wrap bar">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#52e4bf" stroke-width="2.5"><path d="M2 11V3h8m12 0h8M2 21v8h8m12 0h8v-8M30 3v8"/><circle cx="16" cy="12" r="4"/><path d="M9 24a7 6 0 0 1 14 0"/></svg>
+<h1>Анализ очереди</h1><span class="spacer"></span><small>Обработка на этом компьютере</small>
+</div></header>
+<main class="wrap">
+<nav class="bar">
+<button id="checkout">Касса магазина</button>
+<button id="airport">Аэропорт</button>
+<label class="upload">↑ Загрузить видео<input id="file" type="file" accept=".mp4,.mov,.avi"></label>
+<span class="spacer"></span>
+<button id="edit">Настроить зоны и модель</button>
+</nav>
+<div id="error" role="alert" hidden></div>
+<div class="layout">
+<section class="player">
+<div class="screen" id="screen">
+<video id="video" muted playsinline preload="auto" hidden></video>
+<canvas id="frame" aria-label="Видео с разметкой очереди"></canvas>
+<div id="busy" role="status">Загружаю пример…</div>
+</div>
+<div class="transport bar">
+<button id="play" class="primary">▶ Смотреть</button>
+<span id="clock">0:00</span>
+<input id="seek" type="range" min="0" max="0" value="0" aria-label="Позиция в видео">
+<span id="duration"></span>
+<button id="speed" title="Скорость воспроизведения">1×</button>
+</div>
+<div class="bar foot"><span id="meta"></span><span class="spacer"></span><label><input id="all" type="checkbox"> Показать всех</label></div>
+</section>
+<section class="panel" id="live">
+<div class="bar"><h2>Сейчас в кадре</h2><span class="spacer"></span><small id="position"></small></div>
+<div class="counts">
+<div><span class="dot"></span>В очереди<strong id="waiting">—</strong></div>
+<div><span class="dot orange"></span>Обслуживаются<strong id="service">—</strong></div>
+</div>
+<div id="people"></div>
+<div class="guide"><b id="title">Как читать разметку</b><p id="hint"></p></div>
+</section>
+<section class="panel" id="settings" hidden>
+<h2>Настройка анализа</h2>
+<p>Выбери зону и растяни прямоугольник по полу в кадре. Важна точка у ног человека.</p>
+<div class="bar"><button class="zone" aria-pressed="true"><span class="dot"></span>Очередь</button><button class="zone"><span class="dot orange"></span>Обслуживание</button></div>
+<label>Детектор людей<select id="model"><option value="yolox">YOLOX-Tiny</option><option value="hog">HOG + SVM (базовый)</option></select></label>
+<label>Площадь очереди, м²<input id="area" type="number" step="any" min="0.01" max="1000000" placeholder="Необязательно"></label>
+<div class="bar"><button class="primary" id="run">Запустить анализ</button><button id="cancel">Отмена</button></div>
+<p id="info"></p>
+</section>
+</div>
+<section id="results" hidden>
+<div class="summary">
+<div><h2>Длина очереди</h2><p id="summary"></p>
+<canvas id="chart" title="Нажми на график, чтобы перейти к моменту видео"></canvas></div>
+<div><div class="bar"><h2>Переходы к обслуживанию</h2><span class="spacer"></span><button id="save">↓ JSONL</button></div>
+<div id="events"></div><p id="note"></p></div>
+</div>
+</section>
+<footer>MP4, MOV или AVI · до 100 МиБ · до 3 000 кадров · до 2 073 600 пикселей на кадр</footer>
+</main>
+<script src="{{ static_url('app.js') }}"></script>
+</body></html>

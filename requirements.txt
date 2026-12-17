@@ -3,3 +3,4 @@ numpy>=2,<3
 scipy>=1.14,<2
 matplotlib>=3.9,<4
 ipykernel>=6,<8
+tornado>=6.4,<7

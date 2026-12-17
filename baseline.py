@@ -87,37 +87,53 @@ class Queue:
         }
 
 
-def analyze(video, waiting, service, area, output, *, tracker=None):
+def track_video(video, tracker=None, detector=None):
     if tracker is None:
         tracker = Tracker()
-    hog = cv2.HOGDescriptor()
-    hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
+    if detector is None:
+        hog = cv2.HOGDescriptor()
+        hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
     capture = cv2.VideoCapture(video)
     try:
         fps = capture.get(cv2.CAP_PROP_FPS)
         if not capture.isOpened() or not np.isfinite(fps) or fps <= 0:
             raise ValueError("Не удалось открыть видео или определить частоту кадров")
-        queue = Queue(waiting, service, fps, area)
         frame = 0
-        with open(output, "w", encoding="utf-8") as result:
-            while True:
-                ok, image = capture.read()
-                if not ok:
-                    break
-                frame += 1
-                height, width = image.shape[:2]
-                window_width, window_height = hog.winSize
+        while True:
+            ok, image = capture.read()
+            if not ok:
+                break
+            frame += 1
+            height, width = image.shape[:2]
+            if detector is not None:
+                boxes = detector(image)
+            elif width >= hog.winSize[0] and height >= hog.winSize[1]:
+                boxes, _ = hog.detectMultiScale(image, winStride=(8, 8), scale=1.05)
+            else:
                 boxes = []
-                if width >= window_width and height >= window_height:
-                    boxes, _ = hog.detectMultiScale(image, winStride=(8, 8), scale=1.05)
-                tracks = tracker.update(frame, boxes)
-                row = queue.update(frame, tracks, tracker.active)
-                print(json.dumps({"frame": frame, **row}), file=result)
+            yield image, tracker.update(frame, boxes), fps
         if frame == 0:
             raise ValueError("В видео нет кадров")
         return frame
     finally:
         capture.release()
+
+
+def iter_frames(video, waiting, service, area, tracker=None):
+    tracker = tracker or Tracker()
+    for frame, (image, tracks, fps) in enumerate(track_video(video, tracker), 1):
+        if frame == 1:
+            queue = Queue(waiting, service, fps, area)
+        row = queue.update(frame, tracks, tracker.active)
+        yield image, tracks, {"frame": frame, **row}, fps
+
+
+def analyze(video, waiting, service, area, output, *, tracker=None):
+    frames = iter_frames(video, waiting, service, area, tracker)
+    with open(output, "w", encoding="utf-8") as result:
+        for _, _, row, _ in frames:
+            print(json.dumps(row), file=result)
+    return row["frame"]
 
 
 if __name__ == "__main__":
