@@ -1,0 +1,68 @@
+{
+  "http_400": {
+    "empty": "Выберите непустое видео до 100 МБ.",
+    "invalid": "Поддерживаются MP4, MOV и AVI.",
+    "bad_area": "Площадь должна быть от 0,01 до 1 000 000 м².",
+    "bad_zone": "Выделите обе зоны внутри кадра.",
+    "bad_model": "Выберите доступный детектор."
+  },
+  "checkout": {
+    "frames": 166,
+    "fps": 15.0,
+    "width": 1280,
+    "height": 720,
+    "seconds": [
+      5.278435314000035,
+      5.358032761000231,
+      5.3053473730001315
+    ],
+    "processing_fps": 31.289185858932424,
+    "max_queue": 1,
+    "events": [
+      {
+        "id": 5,
+        "start": 0,
+        "end": 70,
+        "seconds": 4.666666666666667,
+        "first_seen": true,
+        "estimated": false
+      }
+    ]
+  },
+  "reception": {
+    "frames": 738,
+    "fps": 29.97002997002997,
+    "width": 768,
+    "height": 432,
+    "seconds": [
+      23.869891380000354
+    ],
+    "processing_fps": 30.917610317168904,
+    "max_queue": 3,
+    "events": [],
+    "mae": 1.2723577235772359,
+    "rmse": 1.3499974907133159,
+    "reference_seconds": 16.616600000000002
+  },
+  "security": {
+    "frames": 683,
+    "fps": 30.0,
+    "width": 960,
+    "height": 540,
+    "seconds": [
+      32.26813543800017
+    ],
+    "processing_fps": 21.166391882552762,
+    "max_queue": 8,
+    "events": [
+      {
+        "id": 3,
+        "start": 0,
+        "end": 181,
+        "seconds": 6.033333333333333,
+        "first_seen": true,
+        "estimated": false
+      }
+    ]
+  }
+}
